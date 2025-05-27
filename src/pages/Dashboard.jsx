@@ -22,6 +22,11 @@ import AddIcon from '@mui/icons-material/Add';
 import SchoolIcon from '@mui/icons-material/School';
 import HistoryIcon from '@mui/icons-material/History';
 import StarIcon from '@mui/icons-material/Star';
+import AssignmentIcon from '@mui/icons-material/Assignment';
+
+// UI Bileşenleri
+import LoadingAnimation from '../components/ui/LoadingAnimation';
+import EmptyState from '../components/ui/EmptyState';
 
 // Tab Panel Component
 function TabPanel(props) {
@@ -65,69 +70,44 @@ const Dashboard = ({ user }) => {
     const fetchExams = async () => {
       try {
         setLoading(true);
-        // In a real implementation, we would fetch from our API
-        // For now, we'll use dummy data
-        const dummyExams = [
-          {
-            id: '1',
-            title: 'Matematik - Türev',
-            description: 'Lise seviyesinde türev konusu sınavı',
-            level: 'lise',
-            subject: 'Matematik',
-            createdAt: new Date(2025, 4, 25),
-            questionCount: 10,
-            status: 'completed',
-            score: 85
-          },
-          {
-            id: '2',
-            title: 'Fizik - Elektrik',
-            description: 'Lise seviyesinde elektrik konusu sınavı',
-            level: 'lise',
-            subject: 'Fizik',
-            createdAt: new Date(2025, 4, 26),
-            questionCount: 15,
-            status: 'pending'
-          },
-          {
-            id: '3',
-            title: 'Türkçe - Paragraf',
-            description: 'Ortaokul seviyesinde paragraf soruları',
-            level: 'ortaokul',
-            subject: 'Türkçe',
-            createdAt: new Date(2025, 4, 27),
-            questionCount: 20,
-            status: 'completed',
-            score: 92
+        
+        // Gerçek uygulamada API'den veri çekilecek
+        // Şu an için boş bir dizi döndürüyoruz (veritabanı boş durumu için)
+        const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/exams`, {
+          headers: {
+            'x-auth-token': localStorage.getItem('token')
           }
-        ];
+        }).catch(() => ({ data: { exams: [] } })); // Hata durumunda boş dizi döndür
         
-        // Simulate API call delay
-        setTimeout(() => {
-          setExams(dummyExams);
-          
-          // Calculate stats
-          const completed = dummyExams.filter(exam => exam.status === 'completed');
-          const totalScore = completed.reduce((sum, exam) => sum + exam.score, 0);
-          const avgScore = completed.length > 0 ? totalScore / completed.length : 0;
-          
-          setStats({
-            totalExams: dummyExams.length,
-            completedExams: completed.length,
-            averageScore: avgScore
-          });
-          
-          setLoading(false);
-        }, 1000);
-        
+        const userExams = response.data.exams || [];
+
+        // Calculate stats
+        const completedExams = userExams.filter(exam => exam.status === 'completed');
+        const totalScore = completedExams.reduce((sum, exam) => sum + (exam.score || 0), 0);
+        const avgScore = completedExams.length > 0 ? totalScore / completedExams.length : 0;
+
+        setExams(userExams);
+        setStats({
+          totalExams: userExams.length,
+          completedExams: completedExams.length,
+          averageScore: avgScore
+        });
       } catch (error) {
-        console.error('Sınavlar alınırken hata oluştu:', error);
-        setError('Sınavlar yüklenirken bir hata oluştu. Lütfen tekrar deneyin.');
-        setLoading(false);
+        console.error('Error fetching exams:', error);
+        setError('Sınavları yüklerken bir hata oluştu.');
+      } finally {
+        // Gerçekçi bir yükleme deneyimi için kısa bir gecikme ekleyelim
+        setTimeout(() => {
+          setLoading(false);
+        }, 1500);
       }
     };
 
-    fetchExams();
+    if (user) {
+      fetchExams();
+    } else {
+      setLoading(false);
+    }
   }, [user]);
 
   // Format date
@@ -139,98 +119,97 @@ const Dashboard = ({ user }) => {
     });
   };
 
-  // Render exam cards
-  const renderExamCards = (exams) => {
-    if (exams.length === 0) {
-      return (
-        <Alert severity="info" sx={{ mt: 2 }}>
-          Henüz sınav bulunmuyor. Yeni bir sınav oluşturmak için "Yeni Sınav Oluştur" butonuna tıklayın.
-        </Alert>
-      );
+  // Filter exams based on tab
+  const getFilteredExams = () => {
+    switch (tabValue) {
+      case 1: // Tamamlananlar
+        return exams.filter(exam => exam.status === 'completed');
+      case 2: // Bekleyenler
+        return exams.filter(exam => exam.status === 'pending');
+      default: // Tüm sınavlar
+        return exams;
     }
-
-    return (
-      <Grid container spacing={3}>
-        {exams.map((exam) => (
-          <Grid item key={exam.id} xs={12} sm={6} md={4}>
-            <Card 
-              sx={{ 
-                height: '100%', 
-                display: 'flex', 
-                flexDirection: 'column',
-                transition: '0.3s',
-                '&:hover': {
-                  transform: 'translateY(-5px)',
-                  boxShadow: 6,
-                }
-              }}
-            >
-              <CardContent sx={{ flexGrow: 1 }}>
-                <Typography variant="h5" component="h2" gutterBottom>
-                  {exam.title}
-                </Typography>
-                <Typography color="text.secondary" gutterBottom>
-                  {exam.description}
-                </Typography>
-                <Box sx={{ mt: 2, display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                  <Chip 
-                    label={exam.level.charAt(0).toUpperCase() + exam.level.slice(1)} 
-                    size="small" 
-                    color="primary" 
-                    variant="outlined" 
-                  />
-                  <Chip 
-                    label={exam.subject} 
-                    size="small" 
-                    color="secondary" 
-                    variant="outlined" 
-                  />
-                  <Chip 
-                    label={`${exam.questionCount} Soru`} 
-                    size="small" 
-                    variant="outlined" 
-                  />
-                </Box>
-                <Typography variant="body2" sx={{ mt: 2 }}>
-                  Oluşturulma: {formatDate(exam.createdAt)}
-                </Typography>
-                {exam.status === 'completed' && (
-                  <Box sx={{ mt: 2, display: 'flex', alignItems: 'center' }}>
-                    <Typography variant="body1" sx={{ mr: 1 }}>
-                      Puan:
-                    </Typography>
-                    <Chip 
-                      label={`${exam.score}/100`} 
-                      color={exam.score >= 70 ? "success" : exam.score >= 50 ? "warning" : "error"} 
-                    />
-                  </Box>
-                )}
-              </CardContent>
-              <CardActions>
-                <Button 
-                  size="small" 
-                  component={RouterLink} 
-                  to={`/exams/${exam.id}`}
-                >
-                  Görüntüle
-                </Button>
-                {exam.status === 'pending' && (
-                  <Button 
-                    size="small" 
-                    color="primary" 
-                    component={RouterLink} 
-                    to={`/take-exam/${exam.id}`}
-                  >
-                    Sınavı Çöz
-                  </Button>
-                )}
-              </CardActions>
-            </Card>
-          </Grid>
-        ))}
-      </Grid>
-    );
   };
+
+  // Render exam card
+  const renderExamCard = (exam) => (
+    <Grid item xs={12} sm={6} md={4} key={exam.id}>
+      <Card 
+        sx={{ 
+          height: '100%', 
+          display: 'flex', 
+          flexDirection: 'column',
+          transition: '0.3s',
+          '&:hover': {
+            transform: 'translateY(-5px)',
+            boxShadow: 6,
+          }
+        }}
+      >
+        <CardContent sx={{ flexGrow: 1 }}>
+          <Typography variant="h6" component="h2" gutterBottom>
+            {exam.title}
+          </Typography>
+          <Typography color="text.secondary" variant="body2" gutterBottom>
+            {exam.description}
+          </Typography>
+          <Box sx={{ mt: 2, display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+            <Chip 
+              label={exam.subject} 
+              size="small" 
+              color="primary" 
+              variant="outlined" 
+            />
+            <Chip 
+              label={exam.level} 
+              size="small" 
+              color="secondary" 
+              variant="outlined" 
+            />
+            <Chip 
+              label={`${exam.questionCount} Soru`} 
+              size="small" 
+              variant="outlined" 
+            />
+          </Box>
+          <Typography variant="body2" sx={{ mt: 2 }}>
+            Oluşturulma: {formatDate(exam.createdAt)}
+          </Typography>
+          {exam.status === 'completed' && (
+            <Box sx={{ mt: 2, display: 'flex', alignItems: 'center' }}>
+              <Typography variant="body2" sx={{ mr: 1 }}>
+                Puan:
+              </Typography>
+              <Chip 
+                label={`${exam.score}/100`} 
+                color={exam.score >= 70 ? "success" : exam.score >= 50 ? "warning" : "error"} 
+                size="small"
+              />
+            </Box>
+          )}
+        </CardContent>
+        <CardActions>
+          <Button 
+            size="small" 
+            component={RouterLink} 
+            to={`/exams/${exam.id}`}
+          >
+            Görüntüle
+          </Button>
+          {exam.status === 'pending' && (
+            <Button 
+              size="small" 
+              color="primary" 
+              component={RouterLink} 
+              to={`/take-exam/${exam.id}`}
+            >
+              Sınavı Çöz
+            </Button>
+          )}
+        </CardActions>
+      </Card>
+    </Grid>
+  );
 
   // Show loading state
   if (loading) {
@@ -245,109 +224,147 @@ const Dashboard = ({ user }) => {
 
   return (
     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
-        <Typography variant="h4" component="h1">
-          Hoş Geldiniz, {user?.displayName || 'Kullanıcı'}
-        </Typography>
-        <Button 
-          variant="contained" 
-          startIcon={<AddIcon />} 
-          component={RouterLink} 
-          to="/create-exam"
-        >
-          Yeni Sınav Oluştur
-        </Button>
-      </Box>
-
-      {error && (
-        <Alert severity="error" sx={{ mb: 4 }}>
+      {/* Yükleme animasyonu */}
+      {loading ? (
+        <LoadingAnimation message="Sınavlarınız yükleniyor..." />
+      ) : error ? (
+        <Alert severity="error" sx={{ mb: 3 }}>
           {error}
         </Alert>
+      ) : (
+        <Grid container spacing={3}>
+          {/* Header */}
+          <Grid item xs={12}>
+            <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+              <Typography variant="h4" component="h1" gutterBottom>
+                Hoşgeldiniz, {user?.displayName || 'Kullanıcı'}
+              </Typography>
+              <Button
+                component={RouterLink}
+                to="/create-exam"
+                variant="contained"
+                color="primary"
+                startIcon={<AddIcon />}
+              >
+                Yeni Sınav Oluştur
+              </Button>
+            </Box>
+          </Grid>
+
+          {/* Stats Cards */}
+          <Grid item xs={12} md={4}>
+            <Card>
+              <CardContent>
+                <Box display="flex" alignItems="center" mb={1}>
+                  <AssignmentIcon color="primary" sx={{ mr: 1 }} />
+                  <Typography color="textSecondary">
+                    Toplam Sınav
+                  </Typography>
+                </Box>
+                <Typography variant="h3">
+                  {stats.totalExams}
+                </Typography>
+              </CardContent>
+            </Card>
+          </Grid>
+          <Grid item xs={12} md={4}>
+            <Card>
+              <CardContent>
+                <Box display="flex" alignItems="center" mb={1}>
+                  <HistoryIcon color="secondary" sx={{ mr: 1 }} />
+                  <Typography color="textSecondary">
+                    Tamamlanan Sınav
+                  </Typography>
+                </Box>
+                <Typography variant="h3">
+                  {stats.completedExams}
+                </Typography>
+              </CardContent>
+            </Card>
+          </Grid>
+          <Grid item xs={12} md={4}>
+            <Card>
+              <CardContent>
+                <Box display="flex" alignItems="center" mb={1}>
+                  <StarIcon color="success" sx={{ mr: 1 }} />
+                  <Typography color="textSecondary">
+                    Ortalama Puan
+                  </Typography>
+                </Box>
+                <Typography variant="h3">
+                  {stats.averageScore.toFixed(1)}
+                </Typography>
+              </CardContent>
+            </Card>
+          </Grid>
+
+          {/* Main Content */}
+          <Grid item xs={12}>
+            <Paper sx={{ width: '100%', overflow: 'hidden' }}>
+              <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+                <Tabs
+                  value={tabValue}
+                  onChange={handleTabChange}
+                  aria-label="exam tabs"
+                  centered
+                >
+                  <Tab label="Tüm Sınavlar" />
+                  <Tab label="Tamamlananlar" />
+                  <Tab label="Bekleyenler" />
+                </Tabs>
+              </Box>
+              
+              {/* Tabs Content */}
+              <TabPanel value={tabValue} index={0}>
+                {exams.length > 0 ? (
+                  <Grid container spacing={3}>
+                    {exams.map(exam => renderExamCard(exam))}
+                  </Grid>
+                ) : (
+                  <EmptyState 
+                    title="Henüz sınav oluşturmadınız"
+                    description="Akıllı Yazılı Hazırlayıcı ile hemen ilk sınavınızı oluşturmaya başlayın. Yapay zeka ile sınav soruları otomatik olarak oluşturulacak."
+                    buttonText="İlk Sınavımı Oluştur"
+                    buttonLink="/create-exam"
+                  />
+                )}
+              </TabPanel>
+              
+              {/* Completed Exams Tab */}
+              <TabPanel value={tabValue} index={1}>
+                {getFilteredExams().length > 0 ? (
+                  <Grid container spacing={3}>
+                    {getFilteredExams().map(exam => renderExamCard(exam))}
+                  </Grid>
+                ) : (
+                  <EmptyState 
+                    title="Henüz tamamlanmış sınavınız yok"
+                    description="Sınavları çözdükten sonra burada görüntüleyebilirsiniz."
+                    buttonText="Sınav Oluştur"
+                    buttonLink="/create-exam"
+                  />
+                )}
+              </TabPanel>
+              
+              {/* Pending Exams Tab */}
+              <TabPanel value={tabValue} index={2}>
+                {getFilteredExams().length > 0 ? (
+                  <Grid container spacing={3}>
+                    {getFilteredExams().map(exam => renderExamCard(exam))}
+                  </Grid>
+                ) : (
+                  <EmptyState 
+                    title="Bekleyen sınavınız bulunmuyor"
+                    description="Yeni bir sınav oluşturarak hemen çözmeye başlayabilirsiniz."
+                    buttonText="Sınav Oluştur"
+                    buttonLink="/create-exam"
+                  />
+                )}
+              </TabPanel>
+            </Paper>
+          </Grid>
+        </Grid>
       )}
-
-      {/* Stats Cards */}
-      <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid item xs={12} sm={4}>
-          <Paper 
-            sx={{ 
-              p: 3, 
-              display: 'flex', 
-              flexDirection: 'column', 
-              alignItems: 'center',
-              bgcolor: 'primary.light',
-              color: 'white'
-            }}
-          >
-            <SchoolIcon sx={{ fontSize: 40, mb: 1 }} />
-            <Typography variant="h5" component="div">
-              {stats.totalExams}
-            </Typography>
-            <Typography variant="body1">
-              Toplam Sınav
-            </Typography>
-          </Paper>
-        </Grid>
-        <Grid item xs={12} sm={4}>
-          <Paper 
-            sx={{ 
-              p: 3, 
-              display: 'flex', 
-              flexDirection: 'column', 
-              alignItems: 'center',
-              bgcolor: 'secondary.light',
-              color: 'white'
-            }}
-          >
-            <HistoryIcon sx={{ fontSize: 40, mb: 1 }} />
-            <Typography variant="h5" component="div">
-              {stats.completedExams}
-            </Typography>
-            <Typography variant="body1">
-              Tamamlanan Sınav
-            </Typography>
-          </Paper>
-        </Grid>
-        <Grid item xs={12} sm={4}>
-          <Paper 
-            sx={{ 
-              p: 3, 
-              display: 'flex', 
-              flexDirection: 'column', 
-              alignItems: 'center',
-              bgcolor: 'success.light',
-              color: 'white'
-            }}
-          >
-            <StarIcon sx={{ fontSize: 40, mb: 1 }} />
-            <Typography variant="h5" component="div">
-              {stats.averageScore.toFixed(1)}%
-            </Typography>
-            <Typography variant="body1">
-              Ortalama Puan
-            </Typography>
-          </Paper>
-        </Grid>
-      </Grid>
-
-      {/* Tabs */}
-      <Box sx={{ width: '100%' }}>
-        <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-          <Tabs value={tabValue} onChange={handleTabChange} aria-label="exam tabs">
-            <Tab label="Tüm Sınavlar" />
-            <Tab label="Bekleyen Sınavlar" />
-            <Tab label="Tamamlanan Sınavlar" />
-          </Tabs>
-        </Box>
-        <TabPanel value={tabValue} index={0}>
-          {renderExamCards(exams)}
-        </TabPanel>
-        <TabPanel value={tabValue} index={1}>
-          {renderExamCards(exams.filter(exam => exam.status === 'pending'))}
-        </TabPanel>
-        <TabPanel value={tabValue} index={2}>
-          {renderExamCards(exams.filter(exam => exam.status === 'completed'))}
-        </TabPanel>
-      </Box>
     </Container>
   );
 };
