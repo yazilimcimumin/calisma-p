@@ -123,7 +123,85 @@ const turkceVeriTabani = {
       explanation: "Potansiyel enerji, konum veya durum enerjisidir. Rafa konulmuş kitap, yerden yüksekte olduğu için yerçekimi potansiyel enerjisine sahiptir.",
       difficulty: "kolay"
     }
-  ]
+  ],
+  
+  // 7. Sınıf Sosyal Bilgiler - Türk Tarihi
+  "7_sinif_sosyal_turk_tarihi": [
+    {
+      id: "sos_7_t_001",
+      text: "Aşağıdakilerden hangisi İslamiyet öncesi Türk devletlerinden biri değildir?",
+      type: "çoktan_seçmeli",
+      options: [
+        { id: "A", text: "Hun İmparatorluğu" },
+        { id: "B", text: "Göktürk Devleti" },
+        { id: "C", text: "Uygur Devleti" },
+        { id: "D", text: "Selçuklu Devleti" }
+      ],
+      correctAnswer: "D",
+      explanation: "Selçuklu Devleti, İslamiyet'in kabulünden sonra kurulan bir Türk devletidir. Hun İmparatorluğu, Göktürk Devleti ve Uygur Devleti İslamiyet öncesi Türk devletleridir.",
+      difficulty: "kolay"
+    },
+    {
+      id: "sos_7_t_002",
+      text: "Aşağıdakilerden hangisi Osmanlı Devleti'nin kuruluş döneminde yaşanan gelişmelerden biri değildir?",
+      type: "çoktan_seçmeli",
+      options: [
+        { id: "A", text: "Bursa'nın fethi" },
+        { id: "B", text: "İstanbul'un fethi" },
+        { id: "C", text: "Söğüt ve Domaniç'in alınması" },
+        { id: "D", text: "İznik'in fethi" }
+      ],
+      correctAnswer: "B",
+      explanation: "İstanbul'un fethi, Osmanlı Devleti'nin yükselme döneminde, Fatih Sultan Mehmet zamanında (1453) gerçekleşmiştir. Diğer seçenekler kuruluş döneminde yaşanan gelişmelerdir.",
+      difficulty: "orta"
+    },
+    {
+      id: "sos_7_t_003",
+      text: "Aşağıdakilerden hangisi Kurtuluş Savaşı'nda imzalanan antlaşmalardan biri değildir?",
+      type: "çoktan_seçmeli",
+      options: [
+        { id: "A", text: "Mudanya Ateşkes Antlaşması" },
+        { id: "B", text: "Ankara Antlaşması" },
+        { id: "C", text: "Lozan Barış Antlaşması" },
+        { id: "D", text: "Sevr Antlaşması" }
+      ],
+      correctAnswer: "D",
+      explanation: "Sevr Antlaşması, Kurtuluş Savaşı sırasında imzalanan bir antlaşma değildir. Osmanlı Devleti'nin I. Dünya Savaşı sonunda imzaladığı ve Türk milleti tarafından kabul edilmeyen bir antlaşmadır.",
+      difficulty: "orta"
+    }
+  ],
+  
+  // 7. Sınıf Sosyal Bilgiler - Coğrafya
+  "7_sinif_sosyal_cografya": [
+    {
+      id: "sos_7_c_001",
+      text: "Aşağıdakilerden hangisi Türkiye'nin iklim özelliklerini etkileyen faktörlerden biri değildir?",
+      type: "çoktan_seçmeli",
+      options: [
+        { id: "A", text: "Dağların uzanış yönü" },
+        { id: "B", text: "Denizlere olan uzaklık" },
+        { id: "C", text: "Yükselti" },
+        { id: "D", text: "Nüfus yoğunluğu" }
+      ],
+      correctAnswer: "D",
+      explanation: "Nüfus yoğunluğu, bir bölgenin iklim özelliklerini etkileyen doğal bir faktör değildir. Dağların uzanış yönü, denizlere olan uzaklık ve yükselti iklimi etkileyen doğal faktörlerdir.",
+      difficulty: "orta"
+    },
+    {
+      id: "sos_7_c_002",
+      text: "Aşağıdakilerden hangisi Türkiye'nin başlıca gölleri arasında yer almaz?",
+      type: "çoktan_seçmeli",
+      options: [
+        { id: "A", text: "Van Gölü" },
+        { id: "B", text: "Tuz Gölü" },
+        { id: "C", text: "Beyşehir Gölü" },
+        { id: "D", text: "Hazar Gölü" }
+      ],
+      correctAnswer: "D",
+      explanation: "Hazar Gölü, Türkiye'de değil, Asya ve Avrupa kıtaları arasında yer alan dünyanın en büyük gölüdür. Van Gölü, Tuz Gölü ve Beyşehir Gölü Türkiye'nin önemli gölleridir.",
+      difficulty: "zor"
+    }
+  ],
   
   // -------------------- 8. SINIF --------------------
   
