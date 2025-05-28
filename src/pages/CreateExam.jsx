@@ -54,6 +54,58 @@ const CreateExam = ({ user }) => {
     questionTypes: ['çoktan_seçmeli', 'doğru_yanlış']
   });
   
+  // Konu seçenekleri (seviyeye göre değişir)
+  const subjectOptions = {
+    ortaokul: [
+      'Matematik - Sayılar',
+      'Matematik - Kesirler',
+      'Matematik - Geometri',
+      'Fen Bilimleri - Madde ve Özellikleri',
+      'Fen Bilimleri - Canlılar',
+      'Türkçe - Dilbilgisi',
+      'Türkçe - Anlam Bilgisi',
+      'Sosyal Bilgiler - Tarih',
+      'Sosyal Bilgiler - Coğrafya',
+      'İngilizce - Temel Kelimeler',
+      'İngilizce - Gramer'
+    ],
+    lise: [
+      'Matematik - Fonksiyonlar',
+      'Matematik - Türev',
+      'Matematik - İntegral',
+      'Fizik - Mekanik',
+      'Fizik - Elektrik',
+      'Kimya - Atomun Yapısı',
+      'Kimya - Organik Kimya',
+      'Biyoloji - Hücre',
+      'Biyoloji - Genetik',
+      'Edebiyat - Şiir',
+      'Edebiyat - Roman',
+      'Tarih - Osmanlı',
+      'Tarih - Cumhuriyet',
+      'Coğrafya - Türkiye',
+      'Coğrafya - Dünya'
+    ],
+    üniversite: [
+      'Matematik - Lineer Cebir',
+      'Matematik - Diferansiyel Denklemler',
+      'Fizik - Kuantum Mekaniği',
+      'Fizik - Termodinamik',
+      'Kimya - Analitik Kimya',
+      'Kimya - Fizikokimya',
+      'Biyoloji - Moleküler Biyoloji',
+      'Biyoloji - Ekoloji',
+      'Bilgisayar - Veri Yapıları',
+      'Bilgisayar - Algoritmalar',
+      'Elektrik-Elektronik - Devreler',
+      'Elektrik-Elektronik - Sinyaller',
+      'İşletme - Muhasebe',
+      'İşletme - Finans',
+      'Hukuk - Anayasa',
+      'Hukuk - Medeni Hukuk'
+    ]
+  };
+  
   // Generated questions
   const [questions, setQuestions] = useState([]);
   
@@ -116,61 +168,31 @@ const CreateExam = ({ user }) => {
     setError('');
     
     try {
-      // In a real implementation, we would call our API
-      // For now, we'll simulate an API call with dummy data
-      
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Dummy questions based on exam data
-      const dummyQuestions = [];
-      
-      for (let i = 1; i <= examData.questionCount; i++) {
-        if (examData.questionTypes.includes('çoktan_seçmeli')) {
-          dummyQuestions.push({
-            id: `q${i}`,
-            text: `${examData.subject} ile ilgili çoktan seçmeli soru ${i}?`,
-            type: 'çoktan_seçmeli',
-            options: [
-              'A) Birinci seçenek',
-              'B) İkinci seçenek',
-              'C) Üçüncü seçenek',
-              'D) Dördüncü seçenek'
-            ],
-            correctAnswer: 'A) Birinci seçenek',
-            explanation: 'Bu sorunun açıklaması burada yer alacak.'
-          });
-        } else if (examData.questionTypes.includes('doğru_yanlış')) {
-          dummyQuestions.push({
-            id: `q${i}`,
-            text: `${examData.subject} ile ilgili doğru/yanlış soru ${i}?`,
-            type: 'doğru_yanlış',
-            options: ['Doğru', 'Yanlış'],
-            correctAnswer: 'Doğru',
-            explanation: 'Bu sorunun açıklaması burada yer alacak.'
-          });
-        } else if (examData.questionTypes.includes('boşluk_doldurma')) {
-          dummyQuestions.push({
-            id: `q${i}`,
-            text: `${examData.subject} ile ilgili boşluk doldurma soru ${i}: __________ boşluğu doldurun.`,
-            type: 'boşluk_doldurma',
-            correctAnswer: 'Doğru cevap',
-            explanation: 'Bu sorunun açıklaması burada yer alacak.'
-          });
-        } else {
-          dummyQuestions.push({
-            id: `q${i}`,
-            text: `${examData.subject} ile ilgili açık uçlu soru ${i}?`,
-            type: 'açık_uçlu',
-            correctAnswer: 'Örnek cevap burada yer alacak.',
-            explanation: 'Bu sorunun açıklaması burada yer alacak.'
-          });
+      // API'ye istek gönder
+      const response = await axios.post('/api/exams/generate', {
+        level: examData.level,
+        subject: examData.subject,
+        questionCount: examData.questionCount,
+        questionTypes: examData.questionTypes
+      }, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
         }
-      }
+      });
       
-      setQuestions(dummyQuestions);
-      setSuccess('Sorular başarıyla oluşturuldu!');
-      setActiveStep((prevStep) => prevStep + 1);
+      if (response.data && response.data.questions) {
+        // Her soruya benzersiz ID ekle
+        const questionsWithIds = response.data.questions.map((q, index) => ({
+          ...q,
+          id: `q${index + 1}`
+        }));
+        
+        setQuestions(questionsWithIds);
+        setSuccess('Sorular başarıyla oluşturuldu!');
+        setActiveStep((prevStep) => prevStep + 1);
+      } else {
+        throw new Error('Sorular alınamadı');
+      }
     } catch (error) {
       console.error('Soru üretme hatası:', error);
       setError('Sorular oluşturulurken bir hata oluştu. Lütfen tekrar deneyin.');
@@ -185,11 +207,23 @@ const CreateExam = ({ user }) => {
     setError('');
     
     try {
-      // In a real implementation, we would call our API
-      // For now, we'll simulate an API call
+      // Exam verisini hazırla
+      const examToSave = {
+        title: examData.title,
+        description: examData.description,
+        level: examData.level,
+        subject: examData.subject,
+        questions: questions,
+        duration: examData.duration,
+        createdAt: new Date()
+      };
       
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      // API'ye istek gönder
+      const response = await axios.post('/api/exams', examToSave, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+      });
       
       setSuccess('Sınav başarıyla kaydedildi!');
       
@@ -206,8 +240,52 @@ const CreateExam = ({ user }) => {
   };
   
   // Export to PDF
-  const exportToPDF = () => {
-    alert('PDF dışa aktarma özelliği yakında eklenecek!');
+  const exportToPDF = async () => {
+    setLoading(true);
+    try {
+      // Önce sınavı kaydet ve ID al
+      const examToSave = {
+        title: examData.title,
+        description: examData.description,
+        level: examData.level,
+        subject: examData.subject,
+        questions: questions,
+        duration: examData.duration,
+        createdAt: new Date()
+      };
+      
+      const saveResponse = await axios.post('/api/exams', examToSave, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+      });
+      
+      const examId = saveResponse.data._id;
+      
+      // PDF oluşturma isteği gönder
+      const pdfResponse = await axios.get(`/api/exams/${examId}/pdf`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        responseType: 'blob' // Önemli: PDF dosyasını blob olarak al
+      });
+      
+      // PDF'i indirme işlemi
+      const url = window.URL.createObjectURL(new Blob([pdfResponse.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `${examData.title}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      setSuccess('PDF başarıyla oluşturuldu ve indirildi!');
+    } catch (error) {
+      console.error('PDF oluşturma hatası:', error);
+      setError('PDF oluşturulurken bir hata oluştu. Lütfen tekrar deneyin.');
+    } finally {
+      setLoading(false);
+    }
   };
   
   // Edit question
@@ -272,16 +350,23 @@ const CreateExam = ({ user }) => {
                 </FormControl>
               </Grid>
               <Grid item xs={12} sm={6}>
-                <TextField
-                  required
-                  id="subject"
-                  name="subject"
-                  label="Konu"
-                  fullWidth
-                  value={examData.subject}
-                  onChange={handleChange}
-                  placeholder="Örn: Matematik - Türev"
-                />
+                <FormControl fullWidth required>
+                  <InputLabel id="subject-label">Konu</InputLabel>
+                  <Select
+                    labelId="subject-label"
+                    id="subject"
+                    name="subject"
+                    value={examData.subject}
+                    label="Konu"
+                    onChange={handleChange}
+                  >
+                    {subjectOptions[examData.level]?.map((subject) => (
+                      <MenuItem key={subject} value={subject}>
+                        {subject}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
               </Grid>
               <Grid item xs={12} sm={6}>
                 <TextField
