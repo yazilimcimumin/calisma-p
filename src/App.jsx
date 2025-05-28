@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
+import { ThemeProvider as MuiThemeProvider, createTheme } from '@mui/material/styles'
+import CssBaseline from '@mui/material/CssBaseline'
 import Bubbles from './components/ui/Bubbles'
 import { ThemeProvider } from './contexts/ThemeContext'
 import { initializeApp } from 'firebase/app'
@@ -38,7 +40,20 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
-// Tema artık ThemeContext'ten geliyor
+// Fallback tema (ThemeContext çalışmazsa diye)
+const theme = createTheme({
+  palette: {
+    primary: {
+      main: '#2196f3',
+    },
+    secondary: {
+      main: '#9c27b0',
+    },
+    background: {
+      default: '#f5f5f5',
+    },
+  },
+});
 
 function App() {
   const [user, setUser] = useState(null);
@@ -62,7 +77,9 @@ function App() {
 
   return (
     <ThemeProvider>
-      <Router>
+      <MuiThemeProvider theme={theme}>
+        <CssBaseline />
+        <Router>
         <Bubbles />
         <div className="app-container">
           <Header user={user} />
@@ -102,6 +119,7 @@ function App() {
           <Footer />
         </div>
       </Router>
+      </MuiThemeProvider>
     </ThemeProvider>
   )
 }

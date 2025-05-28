@@ -1,0 +1,121 @@
+/* Responsive Tasarım İyileştirmeleri */
+
+/* Genel mobil uyumluluk kuralları */
+@media (max-width: 600px) {
+  body {
+    font-size: 14px;
+  }
+  
+  .main-content {
+    padding: 16px !important;
+  }
+  
+  .MuiContainer-root {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+}
+
+/* Tablet uyumluluk kuralları */
+@media (min-width: 601px) and (max-width: 960px) {
+  body {
+    font-size: 15px;
+  }
+  
+  .main-content {
+    padding: 24px !important;
+  }
+}
+
+/* Dokunmatik cihazlar için iyileştirmeler */
+@media (hover: none) {
+  .MuiButton-root {
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+    min-height: 48px;
+  }
+  
+  .MuiIconButton-root {
+    padding: 12px !important;
+  }
+  
+  .MuiMenuItem-root {
+    min-height: 48px;
+  }
+  
+  input, select, textarea {
+    font-size: 16px !important; /* iOS'ta yakınlaştırmayı önlemek için */
+  }
+}
+
+/* Yüksek DPI ekranlar için iyileştirmeler */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .MuiTypography-root {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Mobil cihazlarda animasyonları azaltma */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Dikey ekran uyumluluğu */
+@media screen and (orientation: portrait) {
+  .grid-container {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Yatay ekran uyumluluğu */
+@media screen and (orientation: landscape) and (max-height: 500px) {
+  .app-header {
+    position: static !important;
+  }
+  
+  .main-content {
+    margin-top: 0 !important;
+  }
+}
+
+/* Karanlık mod tercihi */
+@media (prefers-color-scheme: dark) {
+  body.auto-dark-mode {
+    background-color: #121212;
+    color: #ffffff;
+  }
+}
+
+/* Erişilebilirlik iyileştirmeleri */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Baskı için stil iyileştirmeleri */
+@media print {
+  body {
+    background-color: #fff !important;
+    color: #000 !important;
+  }
+  
+  .no-print {
+    display: none !important;
+  }
+  
+  .print-only {
+    display: block !important;
+  }
+  
+  a {
+    text-decoration: underline;
+    color: #000 !important;
+  }
+}
