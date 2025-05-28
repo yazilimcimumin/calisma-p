@@ -504,6 +504,13 @@ const turkceVeriTabani = {
         { id: "B", text: "Sadece iletkenin kesit alanına" },
         { id: "C", text: "İletkenin uzunluğu, kesit alanı ve özdirencine" },
         { id: "D", text: "Sadece iletkenin yapıldığı maddeye" }
+      ],
+      correctAnswer: "C",
+      explanation: "Bir iletkenin direnci, iletkenin uzunluğu ile doğru orantılı, kesit alanı ile ters orantılıdır ve iletkenin yapıldığı maddenin özdirencine bağlıdır: R = ρ × L / A",
+      difficulty: "orta"
+    },
+    {
+      id: "fiz_10_e_007",
       text: "Elektrik devresinde sigortanın görevi nedir?",
       type: "çoktan_seçmeli",
       options: [
@@ -517,7 +524,7 @@ const turkceVeriTabani = {
       difficulty: "kolay"
     },
     {
-      id: "fiz_10_e_007",
+      id: "fiz_10_e_008",
       text: "Bir elektrik devresinde güç hesabı için aşağıdaki formüllerden hangisi kullanılır?",
       type: "çoktan_seçmeli",
       options: [
@@ -527,7 +534,8 @@ const turkceVeriTabani = {
         { id: "D", text: "P = V / R" }
       ],
       correctAnswer: "B",
-      explanation: "Elektrik devresinde güç, gerilim ile akımın çarpımına eşittir: P = V × I"
+      explanation: "Elektrik devresinde güç, gerilim ile akımın çarpımına eşittir: P = V × I",
+      difficulty: "orta"
     },
     {
       id: "fiz_10_e_009",
