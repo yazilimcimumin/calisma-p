@@ -548,7 +548,8 @@ const turkceVeriTabani = {
         { id: "D", text: "Amper (A)" }
       ],
       correctAnswer: "B",
-      explanation: "Elektrik enerjisinin SI birimi Joule (J)'dür. Watt (W) güç birimi, Volt (V) gerilim birimi, Amper (A) ise akım birimidir."
+      explanation: "Elektrik enerjisinin SI birimi Joule (J)'dür. Watt (W) güç birimi, Volt (V) gerilim birimi, Amper (A) ise akım birimidir.",
+      difficulty: "kolay"
     },
     {
       id: "fiz_10_e_010",
@@ -557,11 +558,12 @@ const turkceVeriTabani = {
       options: [
         { id: "A", text: "9 Ω" },
         { id: "B", text: "4,5 Ω" },
-        { id: "C", text: "2 Ω" },
-        { id: "D", text: "1,5 Ω" }
+        { id: "C", text: "3 Ω" },
+        { id: "D", text: "2 Ω" }
       ],
-      correctAnswer: "C",
-      explanation: "Paralel bağlı dirençlerde 1/Rtoplam = 1/R1 + 1/R2 formülü kullanılır. 1/Rtoplam = 1/6 + 1/3 = 1/6 + 2/6 = 3/6 = 1/2, yani Rtoplam = 2 Ω olur."
+      correctAnswer: "D",
+      explanation: "Paralel bağlı dirençlerde 1/Rtoplam = 1/R1 + 1/R2 formülü kullanılır. 1/Rtoplam = 1/6 + 1/3 = 1/6 + 2/6 = 3/6 = 1/2, dolayısıyla Rtoplam = 2 Ω olur.",
+      difficulty: "zor"
     }
   ],
   
