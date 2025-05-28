@@ -170,44 +170,96 @@ const CreateExam = ({ user }) => {
     setSuccess('');
   };
   
-  // Generate questions with AI
+  // Generate questions directly from Open Trivia Database API
   const generateQuestions = async () => {
     setLoading(true);
     setError('');
     
     try {
-      console.log('Soru üretme isteği gönderiliyor:', {
+      console.log('Soru üretme isteği hazırlanıyor:', {
         level: examData.level,
         subject: examData.subject,
         questionCount: examData.questionCount,
         questionTypes: examData.questionTypes
       });
       
-      // API'ye istek gönder
-      const response = await api.post('/api/exams/generate', {
-        level: examData.level,
-        subject: examData.subject,
-        questionCount: parseInt(examData.questionCount), // Sayı olarak gönder
-        questionTypes: examData.questionTypes
-      }, {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+      // Kategori eşleştirmeleri
+      const categoryMapping = {
+        'Matematik': 19, // Science: Mathematics
+        'Tarih': 23, // History
+        'Coğrafya': 22, // Geography
+        'Bilim': 17, // Science & Nature
+        'Spor': 21, // Sports
+        'Sanat': 25, // Art
+        'Genel Kültür': 9, // General Knowledge
+        'Bilgisayar': 18, // Science: Computers
+      };
+      
+      // Zorluk seviyesi eşleştirmeleri
+      const difficultyMapping = {
+        'Kolay': 'easy',
+        'Orta': 'medium',
+        'Zor': 'hard'
+      };
+      
+      // Sayıya çevir
+      const amount = parseInt(examData.questionCount) || 5;
+      
+      // API parametrelerini hazırla
+      const apiCategory = categoryMapping[examData.subject] || '';
+      const apiDifficulty = difficultyMapping[examData.level] || '';
+      
+      // Open Trivia Database API'ye istek gönder
+      const apiUrl = `https://opentdb.com/api.php?amount=${amount}`
+        + (apiCategory ? `&category=${apiCategory}` : '')
+        + (apiDifficulty ? `&difficulty=${apiDifficulty}` : '')
+        + '&type=multiple';
+      
+      console.log(`API URL: ${apiUrl}`);
+      
+      // Doğrudan frontend'den API'ye istek gönder
+      const response = await axios.get(apiUrl);
+      
+      if (response.data.response_code !== 0) {
+        throw new Error(`API hatası: ${response.data.response_code}`);
+      }
+      
+      // API yanıtını bizim formatımıza dönüştür
+      const formattedQuestions = response.data.results.map((q, index) => {
+        // Tüm seçenekleri birleştir ve karıştır
+        const allOptions = [...q.incorrect_answers, q.correct_answer];
+        
+        // Seçenekleri karıştır
+        for (let i = allOptions.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [allOptions[i], allOptions[j]] = [allOptions[j], allOptions[i]];
         }
+        
+        // Seçenekleri harflendir (A, B, C, D)
+        const options = allOptions.map((option, idx) => {
+          const letter = String.fromCharCode(65 + idx); // ASCII: A=65, B=66, ...
+          return `${letter}) ${option}`;
+        });
+        
+        // Doğru cevabın harfini bul
+        const correctIndex = allOptions.findIndex(option => option === q.correct_answer);
+        const correctLetter = String.fromCharCode(65 + correctIndex);
+        
+        return {
+          id: `q${index + 1}`,
+          text: q.question,
+          type: 'çoktan_seçmeli',
+          options: options,
+          correctAnswer: `${correctLetter}) ${q.correct_answer}`,
+          explanation: `Doğru cevap: ${q.correct_answer}`
+        };
       });
       
-      if (response.data && response.data.questions) {
-        // Her soruya benzersiz ID ekle
-        const questionsWithIds = response.data.questions.map((q, index) => ({
-          ...q,
-          id: `q${index + 1}`
-        }));
-        
-        setQuestions(questionsWithIds);
-        setSuccess('Sorular başarıyla oluşturuldu!');
-        setActiveStep((prevStep) => prevStep + 1);
-      } else {
-        throw new Error('Sorular alınamadı');
-      }
+      console.log('Oluşturulan sorular:', formattedQuestions);
+      
+      setQuestions(formattedQuestions);
+      setSuccess('Sorular başarıyla oluşturuldu!');
+      setActiveStep((prevStep) => prevStep + 1);
     } catch (error) {
       console.error('Soru üretme hatası:', error);
       setError('Sorular oluşturulurken bir hata oluştu. Lütfen tekrar deneyin.');
