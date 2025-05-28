@@ -1,6 +1,14 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+
+// API URL'sini .env dosyasından al
+const API_URL = import.meta.env.VITE_API_URL;
+
+// Axios instance oluştur
+const api = axios.create({
+  baseURL: API_URL
+});
 import {
   Container,
   Typography,
@@ -169,7 +177,7 @@ const CreateExam = ({ user }) => {
     
     try {
       // API'ye istek gönder
-      const response = await axios.post('/api/exams/generate', {
+      const response = await api.post('/api/exams/generate', {
         level: examData.level,
         subject: examData.subject,
         questionCount: examData.questionCount,
@@ -219,7 +227,7 @@ const CreateExam = ({ user }) => {
       };
       
       // API'ye istek gönder
-      const response = await axios.post('/api/exams', examToSave, {
+      const response = await api.post('/api/exams', examToSave, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`
         }
@@ -254,7 +262,7 @@ const CreateExam = ({ user }) => {
         createdAt: new Date()
       };
       
-      const saveResponse = await axios.post('/api/exams', examToSave, {
+      const saveResponse = await api.post('/api/exams', examToSave, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`
         }
@@ -263,7 +271,7 @@ const CreateExam = ({ user }) => {
       const examId = saveResponse.data._id;
       
       // PDF oluşturma isteği gönder
-      const pdfResponse = await axios.get(`/api/exams/${examId}/pdf`, {
+      const pdfResponse = await api.get(`/api/exams/${examId}/pdf`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`
         },
