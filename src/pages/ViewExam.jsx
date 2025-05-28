@@ -327,11 +327,16 @@ const ViewExam = ({ user }) => {
             </Paper>
           </Box>
           
-          {/* Questions Section */}
-          <Paper sx={{ p: 3, mb: 4 }}>
+          {/* Questions Section - PDF için referans ekliyoruz */}
+          <Paper sx={{ p: 3, mb: 4 }} ref={examContentRef}>
             <Typography variant="h5" component="h2" gutterBottom>
-              Sorular
+              {exam.title} - Sorular
             </Typography>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 2 }}>
+              <Chip label={`Konu: ${exam.subject}`} color="primary" variant="outlined" />
+              <Chip label={`Seviye: ${exam.level}`} color="secondary" variant="outlined" />
+              <Chip label={`Süre: ${exam.duration} dk`} variant="outlined" />
+            </Box>
             <Divider sx={{ mb: 3 }} />
             
             {exam.questions.map((question, index) => (

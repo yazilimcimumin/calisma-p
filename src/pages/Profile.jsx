@@ -224,44 +224,116 @@ const Profile = ({ user }) => {
     }
   };
   
+  // Kullanıcı adından avatar harfi oluştur
+  const getInitials = (name) => {
+    if (!name) return 'K';
+    const nameParts = name.split(' ');
+    if (nameParts.length > 1) {
+      return `${nameParts[0].charAt(0)}${nameParts[1].charAt(0)}`.toUpperCase();
+    }
+    return name.charAt(0).toUpperCase();
+  };
+
+  // Rastgele bir arka plan rengi oluştur (kullanıcı ID'sine bağlı)
+  const getAvatarColor = (userId) => {
+    if (!userId) return '#1976d2'; // Varsayılan mavi
+    
+    const colors = [
+      '#1976d2', // Mavi
+      '#9c27b0', // Mor
+      '#2e7d32', // Yeşil
+      '#d32f2f', // Kırmızı
+      '#ed6c02', // Turuncu
+      '#0288d1', // Açık mavi
+      '#7b1fa2', // Koyu mor
+      '#c2185b', // Pembe
+    ];
+    
+    // Kullanıcı ID'sinden basit bir hash oluştur
+    const hash = userId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    return colors[hash % colors.length];
+  };
+
   return (
     <Container maxWidth="md" sx={{ mt: 4, mb: 8 }}>
-      <Paper sx={{ p: 4 }}>
+      <Paper sx={{ p: 3, borderRadius: 2, boxShadow: 3 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 4 }}>
-          <Avatar
-            src={profileData.photoURL}
-            sx={{ width: 80, height: 80, mr: 3 }}
-          >
-            {profileData.name ? profileData.name.charAt(0).toUpperCase() : 'U'}
-          </Avatar>
+          {profileData.photoURL ? (
+            <Avatar 
+              src={profileData.photoURL} 
+              alt={profileData.name}
+              sx={{ width: 100, height: 100, mr: 3, boxShadow: 2 }}
+            />
+          ) : (
+            <Avatar 
+              sx={{ 
+                width: 100, 
+                height: 100, 
+                mr: 3, 
+                bgcolor: getAvatarColor(user?.uid || 'default'),
+                fontSize: '2.5rem',
+                fontWeight: 'bold',
+                boxShadow: 2
+              }}
+            >
+              {getInitials(profileData.name)}
+            </Avatar>
+          )}
           <Box>
-            <Typography variant="h4" component="h1" gutterBottom>
+            <Typography variant="h4" component="h1" fontWeight="bold">
               {profileData.name || 'Kullanıcı'}
             </Typography>
-            <Typography variant="subtitle1" color="text.secondary">
-              {profileData.role === 'teacher' ? 'Öğretmen' : 'Öğrenci'}
+            <Typography variant="body1" color="text.secondary" sx={{ mb: 1 }}>
+              {profileData.email}
             </Typography>
+            <Chip 
+              label={profileData.role === 'teacher' ? 'Öğretmen' : 'Öğrenci'} 
+              color="primary" 
+              variant="outlined" 
+              size="small"
+            />
           </Box>
         </Box>
         
-        <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-          <Tabs value={tabValue} onChange={handleTabChange} aria-label="profile tabs">
-            <Tab label="Profil Bilgileri" icon={<PersonIcon />} iconPosition="start" />
-            <Tab label="Şifre Değiştir" icon={<LockIcon />} iconPosition="start" />
+        {/* Hata veya başarı mesajları */}
+        {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
+        {success && <Alert severity="success" sx={{ mb: 3 }}>{success}</Alert>}
+
+        <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 4 }}>
+          <Tabs 
+            value={tabValue} 
+            onChange={handleTabChange} 
+            aria-label="profile tabs"
+            variant="fullWidth"
+            indicatorColor="primary"
+            textColor="primary"
+            sx={{
+              '& .MuiTab-root': {
+                fontWeight: 'bold',
+                transition: 'all 0.3s',
+                '&:hover': {
+                  color: 'primary.main',
+                  opacity: 1,
+                },
+              },
+            }}
+          >
+            <Tab 
+              icon={<PersonIcon />} 
+              label="Profil Bilgileri" 
+              id="simple-tab-0" 
+              aria-controls="simple-tabpanel-0" 
+              iconPosition="start"
+            />
+            <Tab 
+              icon={<LockIcon />} 
+              label="Şifre Değiştir" 
+              id="simple-tab-1" 
+              aria-controls="simple-tabpanel-1" 
+              iconPosition="start"
+            />
           </Tabs>
         </Box>
-        
-        {error && (
-          <Alert severity="error" sx={{ mt: 3 }}>
-            {error}
-          </Alert>
-        )}
-        
-        {success && (
-          <Alert severity="success" sx={{ mt: 3 }}>
-            {success}
-          </Alert>
-        )}
         
         <TabPanel value={tabValue} index={0}>
           <Box component="form" onSubmit={handleUpdateProfile} noValidate>
@@ -307,8 +379,25 @@ const Profile = ({ user }) => {
                   variant="contained"
                   startIcon={<SaveIcon />}
                   disabled={loading}
+                  sx={{ 
+                    mt: 2, 
+                    py: 1.2, 
+                    px: 3, 
+                    borderRadius: 2,
+                    boxShadow: 2,
+                    transition: 'all 0.3s',
+                    '&:hover': {
+                      transform: 'translateY(-2px)',
+                      boxShadow: 4,
+                    }
+                  }}
                 >
-                  {loading ? 'Kaydediliyor...' : 'Değişiklikleri Kaydet'}
+                  {loading ? (
+                    <>
+                      <CircularProgress size={20} color="inherit" sx={{ mr: 1 }} />
+                      Kaydediliyor...
+                    </>
+                  ) : 'Değişiklikleri Kaydet'}
                 </Button>
               </Grid>
             </Grid>
