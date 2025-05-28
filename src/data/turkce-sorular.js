@@ -492,7 +492,8 @@ const turkceVeriTabani = {
         { id: "D", text: "Dirençlerin üzerindeki gerilimler farklıdır." }
       ],
       correctAnswer: "C",
-      explanation: "Paralel bağlı dirençlerde toplam direnç her zaman en küçük dirençten daha küçüktür. Paralel bağlantıda 1/Rtoplam = 1/R1 + 1/R2 + 1/R3 + ..."
+      explanation: "Paralel bağlı dirençlerde toplam direnç her zaman en küçük dirençten daha küçüktür. Paralel bağlantıda 1/Rtoplam = 1/R1 + 1/R2 + 1/R3 + ...",
+      difficulty: "orta"
     },
     {
       id: "fiz_10_e_006",
@@ -503,25 +504,20 @@ const turkceVeriTabani = {
         { id: "B", text: "Sadece iletkenin kesit alanına" },
         { id: "C", text: "İletkenin uzunluğu, kesit alanı ve özdirencine" },
         { id: "D", text: "Sadece iletkenin yapıldığı maddeye" }
-      ],
-      correctAnswer: "C",
-      explanation: "Bir iletkenin direnci, iletkenin uzunluğu ile doğru orantılı, kesit alanı ile ters orantılıdır ve iletkenin yapıldığı maddenin özdirencine bağlıdır: R = ρ × L / A"
-    },
-    {
-      id: "fiz_10_e_007",
       text: "Elektrik devresinde sigortanın görevi nedir?",
       type: "çoktan_seçmeli",
       options: [
-        { id: "A", text: "Devreye enerji sağlamak" },
-        { id: "B", text: "Devreden geçen akımı artırmak" },
+        { id: "A", text: "Elektrik akımını ölçmek" },
+        { id: "B", text: "Devredeki gerilimi yükseltmek" },
         { id: "C", text: "Aşırı akım durumunda devreyi korumak" },
-        { id: "D", text: "Devredeki gerilimi yükseltmek" }
+        { id: "D", text: "Elektrik enerjisini depolamak" }
       ],
       correctAnswer: "C",
-      explanation: "Sigorta, elektrik devresinde aşırı akım durumunda devreyi ve bağlı cihazları korumak için devreyi açar (keser)."
+      explanation: "Sigorta, elektrik devresinde aşırı akım durumunda devreyi keserek elektrikli cihazları ve tesisatları korur.",
+      difficulty: "kolay"
     },
     {
-      id: "fiz_10_e_008",
+      id: "fiz_10_e_007",
       text: "Bir elektrik devresinde güç hesabı için aşağıdaki formüllerden hangisi kullanılır?",
       type: "çoktan_seçmeli",
       options: [
