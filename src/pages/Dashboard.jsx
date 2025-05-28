@@ -155,14 +155,27 @@ const Dashboard = ({ user }) => {
 
   // Filter exams based on tab
   const getFilteredExams = () => {
+    let filteredExams = [];
+    
     switch (tabValue) {
       case 1: // Tamamlananlar
-        return exams.filter(exam => exam.status === 'completed');
+        filteredExams = exams.filter(exam => exam.status === 'completed');
+        break;
       case 2: // Bekleyenler
-        return exams.filter(exam => exam.status === 'pending');
+        filteredExams = exams.filter(exam => exam.status === 'pending');
+        break;
       default: // Tüm sınavlar
-        return exams;
+        filteredExams = exams;
+        break;
     }
+    
+    // Sadece kullanıcının kendi sınavlarını veya public sınavları göster
+    return filteredExams.filter(exam => 
+      // Kullanıcının kendi sınavı ise göster
+      (exam.userId === localStorage.getItem('userId')) ||
+      // Veya sınav public ise göster
+      exam.isPublic === true
+    );
   };
 
   // Render exam card
@@ -181,9 +194,16 @@ const Dashboard = ({ user }) => {
         }}
       >
         <CardContent sx={{ flexGrow: 1 }}>
-          <Typography variant="h6" component="h2" gutterBottom>
-            {exam.title}
-          </Typography>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+            <Typography variant="h6" component="h2">
+              {exam.title}
+            </Typography>
+            <Chip 
+              size="small" 
+              color={exam.isPublic ? "success" : "default"}
+              label={exam.isPublic ? "Herkese Açık" : "Özel"}
+            />
+          </Box>
           <Typography color="text.secondary" variant="body2" gutterBottom>
             {exam.description}
           </Typography>
@@ -206,21 +226,6 @@ const Dashboard = ({ user }) => {
               variant="outlined" 
             />
           </Box>
-          <Typography variant="body2" sx={{ mt: 2 }}>
-            Oluşturulma: {formatDate(exam.createdAt)}
-          </Typography>
-          {exam.status === 'completed' && (
-            <Box sx={{ mt: 2, display: 'flex', alignItems: 'center' }}>
-              <Typography variant="body2" sx={{ mr: 1 }}>
-                Puan:
-              </Typography>
-              <Chip 
-                label={`${exam.score}/100`} 
-                color={exam.score >= 70 ? "success" : exam.score >= 50 ? "warning" : "error"} 
-                size="small"
-              />
-            </Box>
-          )}
         </CardContent>
         <CardActions>
           <Button 

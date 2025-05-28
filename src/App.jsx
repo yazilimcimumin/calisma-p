@@ -77,9 +77,8 @@ function App() {
 
   return (
     <ThemeProvider>
-      <MuiThemeProvider theme={theme}>
-        <CssBaseline />
-        <Router>
+      {/* ThemeContext içinde MUI tema sağlayıcısı olduğu için burada tekrar kullanmıyoruz */}
+      <Router>
         <Bubbles />
         <div className="app-container">
           <Header user={user} />
@@ -119,7 +118,6 @@ function App() {
           <Footer />
         </div>
       </Router>
-      </MuiThemeProvider>
     </ThemeProvider>
   )
 }

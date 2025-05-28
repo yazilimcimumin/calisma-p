@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Link as RouterLink } from 'react-router-dom';
 import axios from 'axios';
+import html2pdf from 'html2pdf.js';
 import {
   Container,
   Typography,
@@ -147,9 +148,40 @@ const ViewExam = ({ user }) => {
     }
   };
   
+  // PDF için referans
+  const examContentRef = useRef(null);
+  
   // Export to PDF
   const exportToPDF = () => {
-    alert('PDF dışa aktarma özelliği yakında eklenecek!');
+    if (!examContentRef.current) {
+      alert('PDF oluşturulurken bir hata oluştu!');
+      return;
+    }
+    
+    const element = examContentRef.current;
+    const options = {
+      margin: [10, 10, 10, 10],
+      filename: `${exam.title}_sinav.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+    
+    // PDF oluşturma işlemi başladığında kullanıcıya bilgi ver
+    const loadingToast = alert('PDF oluşturuluyor, lütfen bekleyin...');
+    
+    html2pdf()
+      .set(options)
+      .from(element)
+      .save()
+      .then(() => {
+        // İşlem tamamlandığında kullanıcıya bilgi ver
+        alert('PDF başarıyla oluşturuldu!');
+      })
+      .catch(error => {
+        console.error('PDF oluşturulurken hata:', error);
+        alert('PDF oluşturulurken bir hata oluştu!');
+      });
   };
   
   // Share exam

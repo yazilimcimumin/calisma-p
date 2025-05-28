@@ -59,7 +59,8 @@ const CreateExam = ({ user }) => {
     subject: '',
     questionCount: 10,
     duration: 40, // minutes
-    questionTypes: ['çoktan_seçmeli', 'doğru_yanlış']
+    questionTypes: ['çoktan_seçmeli', 'doğru_yanlış'],
+    isPublic: false // Varsayılan olarak private
   });
   
   // Konu seçenekleri (seviyeye göre değişir)
@@ -295,7 +296,8 @@ const CreateExam = ({ user }) => {
         questions: questions,
         duration: examData.duration,
         createdAt: new Date().toISOString(),
-        userId: localStorage.getItem('userId') || 'anonymous'
+        userId: localStorage.getItem('userId') || 'anonymous',
+        isPublic: examData.isPublic // Görünürlük ayarını kaydet
       };
       
       // Mevcut sınavları localStorage'dan al
@@ -483,6 +485,30 @@ const CreateExam = ({ user }) => {
                   onChange={handleChange}
                   InputProps={{ inputProps: { min: 5, max: 180 } }}
                 />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <FormControl component="fieldset">
+                  <Typography variant="subtitle1" gutterBottom>
+                    Görünürlük
+                  </Typography>
+                  <FormGroup>
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          checked={examData.isPublic}
+                          onChange={(e) => {
+                            setExamData({
+                              ...examData,
+                              isPublic: e.target.checked
+                            });
+                          }}
+                          name="isPublic"
+                        />
+                      }
+                      label="Herkese Açık (Public)"
+                    />
+                  </FormGroup>
+                </FormControl>
               </Grid>
               <Grid item xs={12}>
                 <Typography variant="subtitle1" gutterBottom>
