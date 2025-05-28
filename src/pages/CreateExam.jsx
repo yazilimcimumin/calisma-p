@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import turkceVeriTabani from '../data/turkce-sorular';
 
 // API URL'sini .env dosyasından al
 const API_URL = import.meta.env.VITE_API_URL;
@@ -171,109 +172,149 @@ const CreateExam = ({ user }) => {
     setSuccess('');
   };
   
-  // Generate questions directly from Open Trivia Database API
+  // Generate questions directly from Open Trivia 
   const generateQuestions = async () => {
     setLoading(true);
     setError('');
+    setSuccess('');
     
     try {
-      console.log('Soru üretme isteği hazırlanıyor:', {
+      console.log('Soru üretimi başlatılıyor...');
+      console.log('Gönderilen veri:', {
         level: examData.level,
         subject: examData.subject,
         questionCount: examData.questionCount,
         questionTypes: examData.questionTypes
       });
       
-      // Kategori eşleştirmeleri - Open Trivia Database kategorileri
-      const categoryMapping = {
-        'Matematik': 19, // Science: Mathematics
-        'Tarih': 23, // History
-        'Coğrafya': 22, // Geography
-        'Bilim': 17, // Science & Nature
-        'Spor': 21, // Sports
-        'Sanat': 25, // Art
-        'Genel Kültür': 9, // General Knowledge
-        'Bilgisayar': 18, // Science: Computers
-        'Edebiyat': 10, // Entertainment: Books
-        'Film': 11, // Entertainment: Film
-        'Müzik': 12, // Entertainment: Music
-        'Televizyon': 14, // Entertainment: Television
-        'Video Oyunları': 15, // Entertainment: Video Games
-        'Mitoloji': 20, // Mythology
-        'Politika': 24, // Politics
-        'Hayvanlar': 27, // Animals
-        'Araçlar': 28, // Vehicles
-        'Animeler': 31, // Entertainment: Japanese Anime & Manga
-        'Karikatürler': 32, // Entertainment: Cartoon & Animations
-      };
+      // Önce yerel Türkçe veritabanımızı kontrol edelim
+      let formattedQuestions = [];
+      let useLocalDatabase = false;
       
-      // Zorluk seviyesi eşleştirmeleri
-      const difficultyMapping = {
-        'Kolay': 'easy',
-        'Orta': 'medium',
-        'Zor': 'hard'
-      };
-      
-      // Sayıya çevir
-      const amount = parseInt(examData.questionCount) || 5;
-      
-      // API parametrelerini hazırla
-      const apiCategory = categoryMapping[examData.subject] || '';
-      const apiDifficulty = difficultyMapping[examData.level] || '';
-      
-      // Open Trivia Database API'ye istek gönder
-      const apiUrl = `https://opentdb.com/api.php?amount=${amount}`
-        + (apiCategory ? `&category=${apiCategory}` : '')
-        + (apiDifficulty ? `&difficulty=${apiDifficulty}` : '')
-        + '&type=multiple';
-      
-      console.log(`API URL: ${apiUrl}`);
-      
-      // Doğrudan frontend'den API'ye istek gönder
-      const response = await axios.get(apiUrl);
-      
-      if (response.data.response_code !== 0) {
-        throw new Error(`API hatası: ${response.data.response_code}`);
-      }
-      
-      // API yanıtını bizim formatımıza dönüştür
-      const formattedQuestions = response.data.results.map((q, index) => {
-        // Tüm seçenekleri birleştir ve karıştır
-        const allOptions = [...q.incorrect_answers, q.correct_answer];
+      // Fizik ve Elektrik konuları için yerel veritabanımızı kullanalım
+      if (examData.subject === 'Fizik' || examData.subject.includes('Elektrik') || examData.subject.includes('Fizik')) {
+        console.log('Yerel Türkçe veritabanı kullanılıyor...');
+        useLocalDatabase = true;
         
-        // Seçenekleri karıştır
-        for (let i = allOptions.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [allOptions[i], allOptions[j]] = [allOptions[j], allOptions[i]];
+        // Konu ve seviyeye göre uygun soru setini seç
+        let questionSet = [];
+        
+        if (examData.subject === 'Fizik' || examData.subject.includes('Fizik')) {
+          // Fizik konuları
+          if (examData.subject.includes('Elektrik')) {
+            questionSet = turkceVeriTabani['10_sinif_fizik_elektrik'];
+          } else if (examData.subject.includes('Manyetizma')) {
+            questionSet = turkceVeriTabani['10_sinif_fizik_manyetizma'];
+          } else {
+            // Genel fizik konuları - tüm fizik sorularını birleştir
+            questionSet = [
+              ...turkceVeriTabani['10_sinif_fizik_elektrik'],
+              ...turkceVeriTabani['10_sinif_fizik_manyetizma']
+            ];
+          }
         }
         
-        // Seçenekleri harflendir (A, B, C, D)
-        const options = allOptions.map((option, idx) => {
-          const letter = String.fromCharCode(65 + idx); // ASCII: A=65, B=66, ...
-          return `${letter}) ${option}`;
+        // Soru sayısı kadar rastgele soru seç
+        if (questionSet.length > 0) {
+          // Soruları karıştır
+          const shuffledQuestions = [...questionSet].sort(() => Math.random() - 0.5);
+          
+          // İstenen sayıda soruyu al
+          formattedQuestions = shuffledQuestions
+            .slice(0, examData.questionCount)
+            .map((question, index) => ({
+              ...question,
+              id: `q_${index + 1}`
+            }));
+        }
+      }
+      
+      // Eğer yerel veritabanı kullanılmadıysa veya yeterli soru bulunamadıysa, API'yi kullan
+      if (!useLocalDatabase || formattedQuestions.length < examData.questionCount) {
+        console.log('Open Trivia Database API kullanılıyor...');
+        
+        // Kategori eşleştirmeleri - Open Trivia Database kategorileri
+        const categoryMapping = {
+          'Matematik': 19, // Science: Mathematics
+          'Tarih': 23, // History
+          'Coğrafya': 22, // Geography
+          'Bilim': 17, // Science & Nature
+          'Spor': 21, // Sports
+          'Sanat': 25, // Art
+          'Genel Kültür': 9, // General Knowledge
+          'Bilgisayar': 18, // Science: Computers
+          'Edebiyat': 10, // Entertainment: Books
+          'Film': 11, // Entertainment: Film
+          'Müzik': 12, // Entertainment: Music
+          'Televizyon': 14, // Entertainment: Television
+          'Video Oyunları': 15, // Entertainment: Video Games
+          'Mitoloji': 20, // Mythology
+          'Politika': 24, // Politics
+          'Hayvanlar': 27, // Animals
+          'Araçlar': 28, // Vehicles
+          'Animeler': 31, // Entertainment: Japanese Anime & Manga
+          'Karikatürler': 32, // Entertainment: Cartoon & Animations
+        };
+        
+        // Zorluk seviyesi eşleştirmeleri
+        const difficultyMapping = {
+          'ortaokul': 'easy',
+          'lise': 'medium',
+          'üniversite': 'hard'
+        };
+        
+        // Kategori ve zorluk seviyesini belirle
+        const category = categoryMapping[examData.subject] || 9; // Varsayılan: Genel Kültür
+        const difficulty = difficultyMapping[examData.level] || 'medium'; // Varsayılan: Orta
+        
+        // Kaç soru almamız gerektiğini hesapla
+        const remainingQuestionCount = examData.questionCount - formattedQuestions.length;
+        
+        // Open Trivia Database API'den soruları al
+        const apiUrl = `https://opentdb.com/api.php?amount=${remainingQuestionCount}&category=${category}&difficulty=${difficulty}&type=multiple`;
+        
+        console.log('API URL:', apiUrl);
+        
+        const response = await axios.get(apiUrl);
+        
+        if (response.data.response_code !== 0) {
+          throw new Error(`API hatası: ${response.data.response_code}`);
+        }
+        
+        // API'den gelen soruları formatlayarak işle
+        const apiQuestions = response.data.results.map((question, index) => {
+          // Tüm cevapları karıştır
+          const options = [
+            { id: 'A', text: question.correct_answer },
+            { id: 'B', text: question.incorrect_answers[0] },
+            { id: 'C', text: question.incorrect_answers[1] },
+            { id: 'D', text: question.incorrect_answers[2] }
+          ].sort(() => Math.random() - 0.5);
+          
+          // Doğru cevabın hangi şıkta olduğunu bul
+          const correctAnswerId = options.find(option => option.text === question.correct_answer).id;
+          
+          return {
+            id: `q_${formattedQuestions.length + index + 1}`,
+            text: question.question,
+            type: 'çoktan_seçmeli',
+            options: options,
+            correctAnswer: correctAnswerId,
+            explanation: `Doğru cevap: ${correctAnswerId}. ${question.correct_answer}`
+          };
         });
         
-        // Doğru cevabın harfini bul
-        const correctIndex = allOptions.findIndex(option => option === q.correct_answer);
-        const correctLetter = String.fromCharCode(65 + correctIndex);
-        
-        return {
-          id: `q${index + 1}`,
-          text: q.question,
-          type: 'çoktan_seçmeli',
-          options: options,
-          correctAnswer: `${correctLetter}) ${q.correct_answer}`,
-          explanation: `Doğru cevap: ${q.correct_answer}`
-        };
-      });
-      
-      console.log('Oluşturulan sorular:', formattedQuestions);
+        // Yerel veritabanından gelen sorularla API'den gelen soruları birleştir
+        formattedQuestions = [...formattedQuestions, ...apiQuestions];
+      }
       
       setQuestions(formattedQuestions);
+      setActiveStep(2); // Sonraki adıma geç
       setSuccess('Sorular başarıyla oluşturuldu!');
-      setActiveStep((prevStep) => prevStep + 1);
+      
+      console.log('Oluşturulan sorular:', formattedQuestions);
     } catch (error) {
-      console.error('Soru üretme hatası:', error);
+      console.error('Soru üretimi hatası:', error);
       setError('Sorular oluşturulurken bir hata oluştu. Lütfen tekrar deneyin.');
     } finally {
       setLoading(false);
