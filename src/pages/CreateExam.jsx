@@ -268,7 +268,7 @@ const CreateExam = ({ user }) => {
     }
   };
   
-  // Save exam
+  // Save exam locally
   const saveExam = async () => {
     setLoading(true);
     setError('');
@@ -276,21 +276,27 @@ const CreateExam = ({ user }) => {
     try {
       // Exam verisini hazırla
       const examToSave = {
+        id: `exam_${Date.now()}`, // Benzersiz ID oluştur
         title: examData.title,
         description: examData.description,
         level: examData.level,
         subject: examData.subject,
         questions: questions,
         duration: examData.duration,
-        createdAt: new Date()
+        createdAt: new Date().toISOString(),
+        userId: localStorage.getItem('userId') || 'anonymous'
       };
       
-      // API'ye istek gönder
-      const response = await api.post('/api/exams', examToSave, {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
-      });
+      // Mevcut sınavları localStorage'dan al
+      const existingExams = JSON.parse(localStorage.getItem('savedExams') || '[]');
+      
+      // Yeni sınavı ekle
+      existingExams.push(examToSave);
+      
+      // localStorage'a kaydet
+      localStorage.setItem('savedExams', JSON.stringify(existingExams));
+      
+      console.log('Sınav yerel olarak kaydedildi:', examToSave);
       
       setSuccess('Sınav başarıyla kaydedildi!');
       
@@ -306,47 +312,75 @@ const CreateExam = ({ user }) => {
     }
   };
   
-  // Export to PDF
+  // Export to PDF using jsPDF (client-side)
   const exportToPDF = async () => {
     setLoading(true);
+    setError('');
+    
     try {
-      // Önce sınavı kaydet ve ID al
-      const examToSave = {
-        title: examData.title,
-        description: examData.description,
-        level: examData.level,
-        subject: examData.subject,
-        questions: questions,
-        duration: examData.duration,
-        createdAt: new Date()
-      };
+      // jsPDF kütüphanesini dinamik olarak yükle
+      const jsPDF = (await import('jspdf')).default;
+      const autoTable = (await import('jspdf-autotable')).default;
       
-      const saveResponse = await api.post('/api/exams', examToSave, {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+      // Yeni PDF dokümanı oluştur
+      const doc = new jsPDF();
+      
+      // Başlık ekle
+      doc.setFontSize(18);
+      doc.text(examData.title, 14, 22);
+      
+      // Açıklama ekle
+      doc.setFontSize(12);
+      doc.text(`Konu: ${examData.subject} | Seviye: ${examData.level} | Süre: ${examData.duration} dakika`, 14, 30);
+      doc.text(`Açıklama: ${examData.description}`, 14, 38);
+      
+      // Soruları ekle
+      doc.setFontSize(14);
+      doc.text('Sorular', 14, 48);
+      
+      let yPosition = 56;
+      
+      // Her soruyu ekle
+      questions.forEach((question, index) => {
+        // Soru metni
+        doc.setFontSize(12);
+        doc.text(`${index + 1}. ${question.text}`, 14, yPosition);
+        yPosition += 8;
+        
+        // Seçenekler
+        if (question.options && question.options.length > 0) {
+          question.options.forEach(option => {
+            doc.setFontSize(10);
+            doc.text(option, 20, yPosition);
+            yPosition += 6;
+          });
+        }
+        
+        // Doğru cevap ve açıklama
+        doc.setFontSize(10);
+        doc.setTextColor(0, 128, 0); // Yeşil renk
+        doc.text(`Doğru Cevap: ${question.correctAnswer}`, 14, yPosition);
+        yPosition += 6;
+        
+        if (question.explanation) {
+          doc.text(`Açıklama: ${question.explanation}`, 14, yPosition);
+          yPosition += 6;
+        }
+        
+        doc.setTextColor(0, 0, 0); // Siyah renge geri dön
+        yPosition += 6;
+        
+        // Sayfa sınırına yaklaşıyorsa yeni sayfa ekle
+        if (yPosition > 270) {
+          doc.addPage();
+          yPosition = 20;
         }
       });
       
-      const examId = saveResponse.data._id;
+      // PDF'i indir
+      doc.save(`${examData.title.replace(/\s+/g, '_')}.pdf`);
       
-      // PDF oluşturma isteği gönder
-      const pdfResponse = await api.get(`/api/exams/${examId}/pdf`, {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        responseType: 'blob' // Önemli: PDF dosyasını blob olarak al
-      });
-      
-      // PDF'i indirme işlemi
-      const url = window.URL.createObjectURL(new Blob([pdfResponse.data]));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `${examData.title}.pdf`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      
-      setSuccess('PDF başarıyla oluşturuldu ve indirildi!');
+      setSuccess('PDF başarıyla oluşturuldu!');
     } catch (error) {
       console.error('PDF oluşturma hatası:', error);
       setError('PDF oluşturulurken bir hata oluştu. Lütfen tekrar deneyin.');
