@@ -183,7 +183,7 @@ const CreateExam = ({ user }) => {
         questionTypes: examData.questionTypes
       });
       
-      // Kategori eşleştirmeleri
+      // Kategori eşleştirmeleri - Open Trivia Database kategorileri
       const categoryMapping = {
         'Matematik': 19, // Science: Mathematics
         'Tarih': 23, // History
@@ -193,6 +193,17 @@ const CreateExam = ({ user }) => {
         'Sanat': 25, // Art
         'Genel Kültür': 9, // General Knowledge
         'Bilgisayar': 18, // Science: Computers
+        'Edebiyat': 10, // Entertainment: Books
+        'Film': 11, // Entertainment: Film
+        'Müzik': 12, // Entertainment: Music
+        'Televizyon': 14, // Entertainment: Television
+        'Video Oyunları': 15, // Entertainment: Video Games
+        'Mitoloji': 20, // Mythology
+        'Politika': 24, // Politics
+        'Hayvanlar': 27, // Animals
+        'Araçlar': 28, // Vehicles
+        'Animeler': 31, // Entertainment: Japanese Anime & Manga
+        'Karikatürler': 32, // Entertainment: Cartoon & Animations
       };
       
       // Zorluk seviyesi eşleştirmeleri

@@ -65,21 +65,20 @@ const Dashboard = ({ user }) => {
     setTabValue(newValue);
   };
 
-  // Fetch user's exams
+  // Fetch user's exams from localStorage
   useEffect(() => {
     const fetchExams = async () => {
       try {
         setLoading(true);
         
-        // Gerçek uygulamada API'den veri çekilecek
-        // Şu an için boş bir dizi döndürüyoruz (veritabanı boş durumu için)
-        const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/exams`, {
-          headers: {
-            'x-auth-token': localStorage.getItem('token')
-          }
-        }).catch(() => ({ data: { exams: [] } })); // Hata durumunda boş dizi döndür
+        // localStorage'dan kaydedilen sınavları al
+        const savedExams = JSON.parse(localStorage.getItem('savedExams') || '[]');
+        console.log('Kaydedilen sınavlar:', savedExams);
         
-        const userExams = response.data.exams || [];
+        // Kullanıcıya ait sınavları filtrele (eğer userId varsa)
+        const userExams = user ? savedExams.filter(exam => 
+          !exam.userId || exam.userId === 'anonymous' || exam.userId === localStorage.getItem('userId')
+        ) : [];
 
         // Calculate stats
         const completedExams = userExams.filter(exam => exam.status === 'completed');
@@ -92,6 +91,45 @@ const Dashboard = ({ user }) => {
           completedExams: completedExams.length,
           averageScore: avgScore
         });
+        
+        // API'den de sınavları almayı dene (opsiyonel)
+        try {
+          const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/exams`, {
+            headers: {
+              'Authorization': `Bearer ${localStorage.getItem('token')}`
+            }
+          });
+          
+          if (response.data && response.data.exams && response.data.exams.length > 0) {
+            // API'den gelen sınavları localStorage'dakilere ekle (duplikasyon kontrolü yap)
+            const apiExams = response.data.exams;
+            const allExams = [...userExams];
+            
+            apiExams.forEach(apiExam => {
+              if (!allExams.some(exam => exam.id === apiExam._id || exam.id === apiExam.id)) {
+                allExams.push({
+                  ...apiExam,
+                  id: apiExam._id || apiExam.id
+                });
+              }
+            });
+            
+            setExams(allExams);
+            
+            // Stats'i güncelle
+            const allCompletedExams = allExams.filter(exam => exam.status === 'completed');
+            const allTotalScore = allCompletedExams.reduce((sum, exam) => sum + (exam.score || 0), 0);
+            const allAvgScore = allCompletedExams.length > 0 ? allTotalScore / allCompletedExams.length : 0;
+            
+            setStats({
+              totalExams: allExams.length,
+              completedExams: allCompletedExams.length,
+              averageScore: allAvgScore
+            });
+          }
+        } catch (apiError) {
+          console.log('API\'den sınavlar alınamadı, sadece yerel sınavlar gösterilecek');
+        }
       } catch (error) {
         console.error('Error fetching exams:', error);
         setError('Sınavları yüklerken bir hata oluştu.');
@@ -99,15 +137,11 @@ const Dashboard = ({ user }) => {
         // Gerçekçi bir yükleme deneyimi için kısa bir gecikme ekleyelim
         setTimeout(() => {
           setLoading(false);
-        }, 1500);
+        }, 1000);
       }
     };
 
-    if (user) {
-      fetchExams();
-    } else {
-      setLoading(false);
-    }
+    fetchExams();
   }, [user]);
 
   // Format date
