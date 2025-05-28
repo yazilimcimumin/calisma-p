@@ -312,73 +312,51 @@ const CreateExam = ({ user }) => {
     }
   };
   
-  // Export to PDF using jsPDF (client-side)
+  // Export to PDF using html2pdf (client-side)
   const exportToPDF = async () => {
     setLoading(true);
     setError('');
     
     try {
-      // jsPDF kütüphanesini dinamik olarak yükle
-      const jsPDF = (await import('jspdf')).default;
-      const autoTable = (await import('jspdf-autotable')).default;
+      // html2pdf kütüphanesini dinamik olarak yükle
+      const html2pdf = (await import('html2pdf.js')).default;
       
-      // Yeni PDF dokümanı oluştur
-      const doc = new jsPDF();
-      
-      // Başlık ekle
-      doc.setFontSize(18);
-      doc.text(examData.title, 14, 22);
-      
-      // Açıklama ekle
-      doc.setFontSize(12);
-      doc.text(`Konu: ${examData.subject} | Seviye: ${examData.level} | Süre: ${examData.duration} dakika`, 14, 30);
-      doc.text(`Açıklama: ${examData.description}`, 14, 38);
+      // Sınav içeriğini HTML olarak oluştur
+      const examContent = document.createElement('div');
+      examContent.innerHTML = `
+        <h1>${examData.title}</h1>
+        <p>Konu: ${examData.subject} | Seviye: ${examData.level} | Süre: ${examData.duration} dakika</p>
+        <p>Açıklama: ${examData.description}</p>
+        <h2>Sorular</h2>
+      `;
       
       // Soruları ekle
-      doc.setFontSize(14);
-      doc.text('Sorular', 14, 48);
-      
-      let yPosition = 56;
-      
-      // Her soruyu ekle
       questions.forEach((question, index) => {
-        // Soru metni
-        doc.setFontSize(12);
-        doc.text(`${index + 1}. ${question.text}`, 14, yPosition);
-        yPosition += 8;
-        
-        // Seçenekler
-        if (question.options && question.options.length > 0) {
-          question.options.forEach(option => {
-            doc.setFontSize(10);
-            doc.text(option, 20, yPosition);
-            yPosition += 6;
-          });
-        }
-        
-        // Doğru cevap ve açıklama
-        doc.setFontSize(10);
-        doc.setTextColor(0, 128, 0); // Yeşil renk
-        doc.text(`Doğru Cevap: ${question.correctAnswer}`, 14, yPosition);
-        yPosition += 6;
-        
-        if (question.explanation) {
-          doc.text(`Açıklama: ${question.explanation}`, 14, yPosition);
-          yPosition += 6;
-        }
-        
-        doc.setTextColor(0, 0, 0); // Siyah renge geri dön
-        yPosition += 6;
-        
-        // Sayfa sınırına yaklaşıyorsa yeni sayfa ekle
-        if (yPosition > 270) {
-          doc.addPage();
-          yPosition = 20;
-        }
+        const questionDiv = document.createElement('div');
+        questionDiv.innerHTML = `
+          <h3>${index + 1}. ${question.text}</h3>
+          <ul>
+            ${question.options ? question.options.map(option => `<li>${option}</li>`).join('') : ''}
+          </ul>
+          <p style="color: green;">Doğru Cevap: ${question.correctAnswer}</p>
+          ${question.explanation ? `<p>Açıklama: ${question.explanation}</p>` : ''}
+        `;
+        examContent.appendChild(questionDiv);
       });
       
-      // PDF'i indir
-      doc.save(`${examData.title.replace(/\s+/g, '_')}.pdf`);
+      // PDF oluşturma seçenekleri
+      const options = {
+        margin: 10,
+        filename: `${examData.title.replace(/\s+/g, '_')}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      
+      // HTML'i PDF'e dönüştür ve indir
+      document.body.appendChild(examContent);
+      await html2pdf().from(examContent).set(options).save();
+      document.body.removeChild(examContent);
       
       setSuccess('PDF başarıyla oluşturuldu!');
     } catch (error) {
