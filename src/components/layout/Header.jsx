@@ -17,6 +17,7 @@ import {
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import SchoolIcon from '@mui/icons-material/School';
+import ThemeToggle from '../ui/ThemeToggle';
 
 const Header = ({ user }) => {
   const [anchorElNav, setAnchorElNav] = useState(null);
@@ -172,6 +173,11 @@ const Header = ({ user }) => {
             ))}
           </Box>
 
+          {/* Theme toggle button */}
+          <Box sx={{ mr: 2 }}>
+            <ThemeToggle />
+          </Box>
+          
           {/* User menu or login/register buttons */}
           <Box sx={{ flexGrow: 0 }}>
             {user ? (
