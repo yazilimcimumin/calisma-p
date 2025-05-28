@@ -176,11 +176,18 @@ const CreateExam = ({ user }) => {
     setError('');
     
     try {
+      console.log('Soru üretme isteği gönderiliyor:', {
+        level: examData.level,
+        subject: examData.subject,
+        questionCount: examData.questionCount,
+        questionTypes: examData.questionTypes
+      });
+      
       // API'ye istek gönder
       const response = await api.post('/api/exams/generate', {
         level: examData.level,
         subject: examData.subject,
-        questionCount: examData.questionCount,
+        questionCount: parseInt(examData.questionCount), // Sayı olarak gönder
         questionTypes: examData.questionTypes
       }, {
         headers: {
