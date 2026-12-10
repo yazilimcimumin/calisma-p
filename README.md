@@ -1,12 +1,31 @@
-# React + Vite
+# Akıllı Yazılı Hazırlayıcı / Smart Exam Prep
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Türkçe
 
-Currently, two official plugins are available:
+Öğretmenlerin sınav oluşturmasına, öğrencilerin sınavları çözmesine ve sonuçlarını takip etmesine yardımcı olan React tabanlı bir web uygulaması. Soru üretimi, sınav şablonları, PDF çıktısı ve kullanıcı panosu içerir. API bağlantısı için `VITE_API_URL` ayarlanmalıdır; API ayrı `calisma-p-backend` deposundadır.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+### Geliştirme
 
-## Expanding the ESLint configuration
+Node.js ve npm ile:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+npm ci
+npm run dev
+```
+
+Üretim derlemesi için `npm run build` komutunu kullanın. Bazı özellikler API ve harici servis yapılandırması gerektirir.
+
+## English
+
+A React web app that helps teachers create exams and students take them and track results. It includes question creation, exam templates, PDF export, and a user dashboard. Set `VITE_API_URL` to connect to the API, which is maintained separately in the `calisma-p-backend` repository.
+
+### Development
+
+With Node.js and npm:
+
+```bash
+npm ci
+npm run dev
+```
+
+Run `npm run build` for a production build. Some features require the API and external services to be configured.
